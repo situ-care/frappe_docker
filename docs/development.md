@@ -352,6 +352,18 @@ frappe.db.connect()
 
 The first command can take a few seconds to be executed, this is to be expected.
 
+## Faster Python startup on slow mounts (optional)
+
+When the repository lives on a slow mount (for example a Windows drive seen from Docker Desktop), every Python process spends a long time importing libraries. `development/entorno_nativo.sh` makes a separate copy of the bench virtualenv, plus the apps you rarely edit, on the container's own disk. The app you are developing is still read from the bench, and `env/` is not modified.
+
+Run it from the bench folder, inside the container (the first copy takes about 15 minutes):
+
+```shell
+bash ../entorno_nativo.sh
+```
+
+Then run your Python scripts with `~/env-nativo/env/bin/python` instead of `env/bin/python`. `bench` commands keep using `env/`. Check with `bash ../entorno_nativo.sh --estado` whether the copy is out of date, and rebuild it with `--rehacer`. The copy is lost when the container is recreated. The options are described at the top of the script.
+
 ## Manually start containers
 
 In case you don't use VSCode, you may start the containers manually with the following command:
